@@ -43,6 +43,11 @@ b2, _ = Booking.objects.get_or_create(
     defaults={"urgency": "urgent", "status": "pending"}
 )
 
+# Jobs linked to bookings
+Job.objects.get_or_create(booking=b1, technician=t1, defaults={"status": "pending"})
+Job.objects.get_or_create(booking=b2, technician=t2, defaults={"status": "pending"})
+
 print("Seeded customers:", Customer.objects.count())
 print("Seeded technicians:", Technician.objects.count())
 print("Seeded bookings:", Booking.objects.count())
+print("Seeded jobs:", Job.objects.count())
