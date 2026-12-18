@@ -1,10 +1,25 @@
 """Maggie AI agent — LangGraph-based, role-aware, tool-using."""
 import os
+import sys
+
+# Stub ormsgpack before langgraph imports it (Windows DLL blocked)
+class _FakeMsgpack:
+    OPT_NON_STR_KEYS = 0
+    OPT_PASSTHROUGH_DATACLASS = 0
+    OPT_PASSTHROUGH_DATETIME = 0
+    OPT_PASSTHROUGH_ENUM = 0
+    OPT_PASSTHROUGH_UUID = 0
+    def packb(self, *a, **k): raise RuntimeError("ormsgpack stub: packb")
+    def unpackb(self, *a, **k): raise RuntimeError("ormsgpack stub: unpackb")
+    def Ext(self, *a, **k): raise RuntimeError("ormsgpack stub: Ext")
+
+sys.modules["ormsgpack"] = _FakeMsgpack()
+
 from langchain_anthropic import ChatAnthropic
 from langchain_core.messages import SystemMessage
 from langgraph.graph import StateGraph, END
 from langgraph.prebuilt import ToolNode
-from langgraph.checkpoint.memory import MemorySaver
+from langgraph.checkpoint.memory import InMemorySaver as MemorySaver
 
 from maggie.state.schema import MaggieState
 from maggie.tools.customer_tools import *
@@ -78,7 +93,7 @@ def build_graph():
         return "technician" if s.get("role") == "technician" else "customer"
     g.add_conditional_edges("tools", after_tools, {"customer": "customer", "technician": "technician"})
     g.add_edge("escalate", END)
-    return g.compile(checkpointer=MemorySaver())
+    return g.compile()
 
 
 maggie = build_graph()
